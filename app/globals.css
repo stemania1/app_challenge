@@ -1,26 +1,136 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Mariner — nautical theme tokens */
+  --navy-950: #061525;
+  --navy-900: #0c2340;
+  --navy-800: #143556;
+  --navy-700: #1e4a6e;
+  --navy-600: #2a5f87;
+
+  --mist-50: #f3f8fb;
+  --mist-100: #e4eef5;
+  --mist-200: #c5d9e8;
+  --mist-300: #9bbdd4;
+
+  --foam: #f7fbfd;
+  --chart: #e8f0f4;
+  --ink: #0c2340;
+  --ink-muted: #4a6a85;
+
+  --brass-400: #d4b76a;
+  --brass-500: #c4a35a;
+  --brass-600: #a6853f;
+  --brass-700: #8a6d32;
+
+  --tide-400: #4a9e9a;
+  --tide-500: #2f7f7b;
+  --tide-600: #246663;
+
+  --buoy: #c23b22;
+  --rope: #6b5344;
+
+  --background: var(--mist-100);
+  --foreground: var(--ink);
+
+  --calc-shell: var(--navy-900);
+  --calc-shell-edge: var(--navy-700);
+  --calc-display: var(--chart);
+  --calc-display-ink: var(--navy-900);
+  --calc-display-muted: var(--ink-muted);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-navy-950: var(--navy-950);
+  --color-navy-900: var(--navy-900);
+  --color-navy-800: var(--navy-800);
+  --color-navy-700: var(--navy-700);
+  --color-navy-600: var(--navy-600);
+  --color-mist-50: var(--mist-50);
+  --color-mist-100: var(--mist-100);
+  --color-mist-200: var(--mist-200);
+  --color-mist-300: var(--mist-300);
+  --color-foam: var(--foam);
+  --color-chart: var(--chart);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-brass-400: var(--brass-400);
+  --color-brass-500: var(--brass-500);
+  --color-brass-600: var(--brass-600);
+  --color-brass-700: var(--brass-700);
+  --color-tide-400: var(--tide-400);
+  --color-tide-500: var(--tide-500);
+  --color-tide-600: var(--tide-600);
+  --color-buoy: var(--buoy);
+  --color-rope: var(--rope);
+  --font-sans: var(--font-outfit);
+  --font-display: var(--font-cormorant);
+  --font-mono: var(--font-plex-mono);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-outfit), system-ui, sans-serif;
+}
+
+/* Horizon atmosphere */
+.mariner-horizon {
+  background:
+    radial-gradient(ellipse 120% 80% at 50% -20%, rgba(155, 189, 212, 0.55), transparent 55%),
+    radial-gradient(ellipse 90% 60% at 80% 100%, rgba(47, 127, 123, 0.12), transparent 50%),
+    radial-gradient(ellipse 70% 50% at 10% 90%, rgba(12, 35, 64, 0.08), transparent 45%),
+    linear-gradient(180deg, #d6e8f2 0%, var(--mist-100) 42%, #dce8e6 100%);
+}
+
+.mariner-waves {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='24' viewBox='0 0 120 24' fill='none'%3E%3Cpath d='M0 12c10 0 10-8 20-8s10 8 20 8 10-8 20-8 10 8 20 8 10-8 20-8 10 8 20 8' stroke='%23143556' stroke-opacity='0.07' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: center bottom;
+  background-size: 120px 24px;
+  animation: wave-drift 28s linear infinite;
+}
+
+@keyframes wave-drift {
+  from {
+    background-position: 0 bottom;
+  }
+  to {
+    background-position: 120px bottom;
+  }
+}
+
+@keyframes compass-settle {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.mariner-rise {
+  animation: compass-settle 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.mariner-rise-delay {
+  animation: compass-settle 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+}
+
+@keyframes brass-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(196, 163, 90, 0);
+  }
+  50% {
+    box-shadow: 0 0 0 3px rgba(196, 163, 90, 0.35);
+  }
+}
+
+.mariner-mode-active {
+  animation: brass-pulse 2.4s ease-in-out infinite;
 }

@@ -31,9 +31,19 @@ type Token =
   | { type: "lparen" }
   | { type: "rparen" }
   | { type: "constant"; value: string }
+  | { type: "variable"; value: string }
   | { type: "percent" };
 
-function tokenize(expression: string): Token[] {
+export function preprocessExpression(expression: string): string {
+  return expression
+    .replace(/(\d)(x)/gi, "$1*$2")
+    .replace(/(\))(x)/gi, "$1*$2")
+    .replace(/(x)(\()/gi, "$1*$2")
+    .replace(/(\d)(\()/g, "$1*$2")
+    .replace(/(\))(\()/g, "$1*$2");
+}
+
+function tokenize(expression: string, allowVariable = false): Token[] {
   const tokens: Token[] = [];
   let i = 0;
 
@@ -61,7 +71,9 @@ function tokenize(expression: string): Token[] {
         name += expression[i];
         i++;
       }
-      if (name in CONSTANTS) {
+      if (allowVariable && name.toLowerCase() === "x") {
+        tokens.push({ type: "variable", value: "x" });
+      } else if (name in CONSTANTS) {
         tokens.push({ type: "constant", value: name });
       } else {
         tokens.push({ type: "function", value: name.toLowerCase() });
@@ -116,10 +128,12 @@ class Parser {
   private tokens: Token[];
   private pos = 0;
   private angleMode: AngleMode;
+  private variableValue?: number;
 
-  constructor(tokens: Token[], angleMode: AngleMode) {
+  constructor(tokens: Token[], angleMode: AngleMode, variableValue?: number) {
     this.tokens = tokens;
     this.angleMode = angleMode;
+    this.variableValue = variableValue;
   }
 
   parse(): number {
@@ -222,6 +236,14 @@ class Parser {
       return CONSTANTS[key] ?? CONSTANTS[token.value.toLowerCase()];
     }
 
+    if (token.type === "variable") {
+      this.consume();
+      if (this.variableValue === undefined) {
+        throw new Error("Variable not allowed");
+      }
+      return this.variableValue;
+    }
+
     if (token.type === "function") {
       const fn = (this.consume() as { type: "function"; value: string }).value;
       if (this.peek()?.type !== "lparen") {
@@ -279,11 +301,29 @@ class Parser {
 }
 
 export function evaluate(expression: string, angleMode: AngleMode = "deg"): number {
-  const trimmed = expression.trim();
+  const trimmed = preprocessExpression(expression.trim());
   if (!trimmed) throw new Error("Empty expression");
 
   const tokens = tokenize(trimmed);
   const result = new Parser(tokens, angleMode).parse();
+
+  if (!Number.isFinite(result)) {
+    throw new Error("Invalid result");
+  }
+
+  return result;
+}
+
+export function evaluateAt(
+  expression: string,
+  x: number,
+  angleMode: AngleMode = "deg",
+): number {
+  const trimmed = preprocessExpression(expression.trim());
+  if (!trimmed) throw new Error("Empty expression");
+
+  const tokens = tokenize(trimmed, true);
+  const result = new Parser(tokens, angleMode, x).parse();
 
   if (!Number.isFinite(result)) {
     throw new Error("Invalid result");
